@@ -1,5 +1,3 @@
-# modern_streamlit_app.py
-
 import base64
 import json
 from pathlib import Path

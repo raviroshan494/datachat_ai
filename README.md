@@ -40,13 +40,6 @@ This makes it useful for quick exploratory analysis, business reporting, and lig
 
 ## Project architecture
 
-The current architecture is split into two layers:
-
-1. **Backend API** using FastAPI
-2. **Frontend UI** using Streamlit
-
-The architecture image in this repository shows the full flow:
-
 ![Architecture overview](architecture.png)
 
 ### Architecture highlights
@@ -88,7 +81,7 @@ The UI screenshot illustrates the intended user experience:
 
 - CORS enabled for local development
 - File validation for `.csv` and `.xlsx`
-- File size limit (100 MB)
+- File size limit (100 MB) (Reading file in chunks is a better idea in production)
 - File preview endpoint that returns row count, columns, dtypes, and sample rows
 - Structured chat endpoint that normalizes PandasAI responses
 
@@ -136,7 +129,7 @@ The current project already contains a `.env` example with a Gemini model config
 ### 5. Start the backend
 
 ```bash
-uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 The backend will be available at:
