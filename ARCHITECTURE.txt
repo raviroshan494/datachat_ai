@@ -1,0 +1,68 @@
+Project Architecture Overview
+============================
+
+Root Layout
+-----------
+- .env: Environment variables for backend configuration (API key, model, etc.).
+- requirements.txt: Backend Python dependencies.
+- streamlit_requirements.txt: Streamlit UI dependencies.
+- streamlit_app.py: Streamlit frontend application that calls backend endpoints.
+- backend/app/main.py: FastAPI application entrypoint and router registration.
+- backend/app/files_routes.py: File upload, listing, deletion, and preview endpoints.
+- backend/app/chat_routes.py: Chat endpoint that forwards requests into PandasAI and returns normalized responses.
+- uploads/: Directory where CSV/XLSX files uploaded via the backend are stored.
+- cache/: Local cache storage for app or dataset processing.
+- exports/: Output folder for chart or export artifacts.
+- test.ipynb / test2.ipynb: Notebook files that demonstrate or test data/chat workflow.
+
+Backend Architecture
+--------------------
+- FastAPI app is created in `backend/app/main.py`.
+- CORS is enabled for all origins to allow the Streamlit UI to connect.
+- `files_routes.py` exposes `/api/upload`, `/api/files`, `/api/files/{filename}`, and `/api/files/{filename}/preview`.
+    - Upload accepts `.csv` and `.xlsx` files and saves them under `uploads/`.
+    - List returns metadata for all uploaded files.
+    - Delete removes a file from `uploads/`.
+    - Preview returns sample rows and schema metadata from a selected file.
+- `chat_routes.py` exposes `/api/chat`.
+    - Loads selected file(s) from `uploads/`.
+    - Uses PandasAI with `LiteLLM` to answer questions against one or more dataframes.
+    - Normalizes returned responses into JSON with `type` and `content`.
+    - Supports charts, dataframes, and text/numeric responses.
+
+Streamlit Frontend
+------------------
+- `streamlit_app.py` is a dedicated UI app that:
+    - allows file upload and deletion using backend endpoints,
+    - displays the current uploaded file list,
+    - previews file schemas and samples,
+    - sends user questions to `/api/chat`,
+    - renders different response types including text, dataframe tables, and images.
+- The UI defaults to backend base URL `http://localhost:8000/api`.
+
+Data Flow
+---------
+1. User uploads files in Streamlit.
+2. Streamlit sends file content to `POST /api/upload`.
+3. Backend saves files in `uploads/`.
+4. User selects files and writes a chat prompt.
+5. Streamlit sends `{ message, files }` to `POST /api/chat`.
+6. Backend loads files using PandasAI and returns a structured response.
+7. Streamlit renders the response using the appropriate display method.
+
+Key Technologies
+----------------
+- Python
+- FastAPI
+- Streamlit
+- Pandas
+- PandasAI
+- pydantic
+- python-dotenv
+- requests
+
+Notes
+-----
+- No existing backend source files were modified when adding the Streamlit UI.
+- The architecture is intentionally split into backend API routes and a frontend UI layer.
+- The backend uses the `uploads/` directory as the central storage for files used in chat queries.
